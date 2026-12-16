@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>pcl_catkin</name>
+  <version>0.0.0</version>
+  <description>Replication stub: exports the system PCL 1.8.1 (Ubuntu 18.04) instead of building ethz-asl/pcl 1.8.0 from source.</description>
+  <maintainer email="none@example.com">replication</maintainer>
+  <license>BSD</license>
+  <buildtool_depend>catkin</buildtool_depend>
+</package>

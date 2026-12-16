@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>tf_graph_executor</name>
+  <version>0.0.0</version>
+  <description>Replication stub of segmap's tf_graph_executor without TensorFlow: same header (copied from the upstream package at build time), every method aborts. Only the learned CNN descriptor (SegMap, out of scope) uses it; SegMatch (eigenvalue descriptors) never calls it.</description>
+  <maintainer email="none@example.com">replication</maintainer>
+  <license>BSD</license>
+  <buildtool_depend>catkin</buildtool_depend>
+</package>
