@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Headless multi-robot version of segmapper/launch/kitti/kitti_loop_closure.launch: same
+     parameters (kitti_loop_closure.yaml) and ICP configuration, but number_of_robots robots
+     (topics /na<i>/velodyne_points, frames na<i>/world and na<i>/velodyne). No rviz and no player
+     node: run_demo.sh plays the bag. use_odometry: true = OXTS odometry prior (upstream KITTI
+     config); false = LiDAR-only ICP odometry. -->
+<launch>
+  <arg name="robots" default="3"/>
+  <arg name="use_odometry" default="true"/>
+  <rosparam>use_sim_time: true</rosparam>
+  <rosparam command="load" file="$(find segmapper)/launch/kitti/kitti_loop_closure.yaml"/>
+  <rosparam param="SegMapper/number_of_robots" subst_value="True">$(arg robots)</rosparam>
+  <rosparam param="SegMapper/LaserSlamWorker/assembled_cloud_sub_topic">velodyne_points</rosparam>
+  <rosparam param="SegMapper/LaserSlamWorker/use_odometry_information" subst_value="True">$(arg use_odometry)</rosparam>
+  <include file="$(find segmapper)/launch/segmapper.launch">
+    <arg name="icp_configuration_file" value="$(find segmapper)/launch/kitti/icp_dynamic_outdoor.yaml"/>
+    <arg name="icp_input_filters_file" value="$(find segmapper)/launch/kitti/input_filters_outdoor.yaml"/>
+  </include>
+</launch>

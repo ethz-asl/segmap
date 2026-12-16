@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 2.8.3)
+project(tf_graph_executor)
+find_package(catkin REQUIRED)
+add_definitions(-std=c++11)
+catkin_package(INCLUDE_DIRS include LIBRARIES ${PROJECT_NAME})
+include_directories(include)
+add_library(${PROJECT_NAME} src/tf_graph_executor_stub.cpp)

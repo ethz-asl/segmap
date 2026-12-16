@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RA-L 2018 ("Incremental-Segment-Based Localization in 3-D Point Clouds") experiments, headless,
+     single robot (topic /na0/velodyne_points, frames na0/world and na0/velodyne), used by
+     run_ral2018.sh. mode: slam = upstream kitti_loop_closure.yaml (KITTI SLAM, loop closures on
+     seq. 05; also used to build the target map of seq. 00); localization = upstream
+     kitti_localization.yaml (KITTI localization against target_cloud). segmenter / recognizer
+     switch between the incremental pipeline of the paper (IncrementalEuclideanDistance /
+     Incremental, the upstream defaults) and the batch baseline (SimpleEuclideanDistance =
+     pcl::extractEuclideanClusters on the whole local map; Simple = pcl GeometricConsistencyGrouping).
+     bench_dir: where the laser_slam Benchmarker writes its per-step timings. -->
+<launch>
+  <arg name="mode" default="slam"/>
+  <arg name="segmenter" default="IncrementalEuclideanDistance"/>
+  <arg name="recognizer" default="Incremental"/>
+  <arg name="target_cloud" default=""/>
+  <arg name="bench_dir" default="/tmp/segmap_benchmark"/>
+  <!-- odometry_only (target-map building for the localization experiment): no ICP factors and
+       loop closures with a negligible weight, so that the map stays in the odometry (OXTS
+       ground-truth) frame in which the localization run is evaluated. -->
+  <arg name="odometry_only" default="false"/>
+  <rosparam>use_sim_time: true</rosparam>
+  <rosparam command="load" file="$(find segmapper)/launch/kitti/kitti_loop_closure.yaml" if="$(eval mode == 'slam')"/>
+  <rosparam command="load" file="$(find segmapper)/launch/kitti/kitti_localization.yaml" if="$(eval mode == 'localization')"/>
+  <rosparam param="SegMapper/number_of_robots">1</rosparam>
+  <!-- with one robot segmapper does not prefix topics/frames: use the bag's na0 names directly -->
+  <rosparam param="SegMapper/LaserSlamWorker/assembled_cloud_sub_topic">/na0/velodyne_points</rosparam>
+  <rosparam param="SegMapper/LaserSlamWorker/odom_frame">na0/world</rosparam>
+  <rosparam param="SegMapper/LaserSlamWorker/sensor_frame">na0/velodyne</rosparam>
+  <rosparam param="SegMapper/SegMatchWorker/SegMatch/Segmenters/segmenter_type" subst_value="True">$(arg segmenter)</rosparam>
+  <rosparam param="SegMapper/SegMatchWorker/SegMatch/GeometricConsistency/recognizer_type" subst_value="True">$(arg recognizer)</rosparam>
+  <rosparam param="SegMapper/SegMatchWorker/target_cloud_filename" subst_value="True">$(arg target_cloud)</rosparam>
+  <rosparam param="SegMapper/Benchmarker/results_directory" subst_value="True">$(arg bench_dir)</rosparam>
+  <group if="$(arg odometry_only)">
+    <rosparam param="SegMapper/OnlineEstimator/LaserTrack/use_icp_factors">false</rosparam>
+    <rosparam param="SegMapper/OnlineEstimator/loop_closure_noise_model">[1000.0, 1000.0, 1000.0, 100.0, 100.0, 100.0]</rosparam>
+  </group>
+  <include file="$(find segmapper)/launch/segmapper.launch">
+    <arg name="icp_configuration_file" value="$(find segmapper)/launch/kitti/icp_dynamic_outdoor.yaml"/>
+    <arg name="icp_input_filters_file" value="$(find segmapper)/launch/kitti/input_filters_outdoor.yaml"/>
+  </include>
+</launch>
